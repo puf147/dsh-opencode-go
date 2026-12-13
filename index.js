@@ -16,13 +16,17 @@
 import { normalizeConfig } from "./lib/config.js";
 import { fetchPlanUsage } from "./lib/usage.js";
 import { redactSecrets } from "./lib/redact.js";
+import { createLiveAdapter } from "./lib/live-adapter.js";
+import { LIVE_ROUTE, fetchLiveModels, partitionLiveModels } from "./lib/live-models.js";
 
 export const name = "@puf147/dsh-opencode-go";
 
-/** The route needs the browser HTTP carrier. Credentials are optional. */
-export const inject = ["webServer"];
+/** The usage route needs the browser carrier; the delta route needs the LLM registry. */
+export const inject = ["webServer", "llm"];
 
 const ROUTE = "/dsh-opencode-go/usage";
+const LIVE_ROUTE_PATH = "/dsh-opencode-go/live-models";
+const LIVE_REFRESH_MS = 6 * 60 * 60 * 1000;
 
 /**
  * @param {import("http").ServerResponse} res
@@ -70,6 +74,72 @@ export function apply(ctx, rawConfig = {}) {
 	 * @type {{ at: number, value: { ok: true, windows: import("./lib/usage.js").UsageWindow[] } }|null}
 	 */
 	let cache = null;
+
+	/** @type {import("./lib/live-models.js").LiveModel[]} */
+	let liveModels = [];
+	/** @type {import("@deepseek-ai/dsh-llm/types").AdapterRegistrationHandle|null} */
+	let liveRegistration = null;
+	let liveFetchedAt = null;
+	let liveError = null;
+	let liveCount = 0;
+	let liveStaticCount = 0;
+	let liveBusy = false;
+	let disposed = false;
+
+	const liveAdapter = createLiveAdapter({
+		getModels: () => liveModels,
+		resolveApiKey: () => resolveApiKey(ctx, config.apiKeyEnv),
+		resolveAttachments: () => ctx.get("attachments")
+	});
+
+	/**
+	 * Read the live catalog and move only models the installed pi-ai catalog
+	 * does not own onto the delta route. A failed refresh keeps the previous
+	 * successful delta; a missing key withdraws the route.
+	 */
+	async function refreshLive() {
+		if (liveBusy || disposed) return;
+		liveBusy = true;
+		try {
+			const apiKey = await resolveApiKey(ctx, config.apiKeyEnv);
+			if (apiKey === undefined) {
+				liveModels = [];
+				liveCount = 0;
+				liveError = `credential ${config.apiKeyEnv} is not configured`;
+				if (liveRegistration !== null) {
+					liveRegistration();
+					liveRegistration = null;
+				}
+				return;
+			}
+			const live = await fetchLiveModels({
+				baseURL: config.baseURL,
+				apiKey,
+				timeoutMs: config.timeoutMs
+			});
+			const partitioned = partitionLiveModels(live);
+			if (disposed) return;
+			liveModels = partitioned.delta;
+			liveCount = partitioned.liveCount;
+			liveStaticCount = partitioned.staticCount;
+			liveFetchedAt = Date.now();
+			liveError = null;
+			if (liveModels.length > 0) {
+				if (liveRegistration === null) {
+					liveRegistration = ctx.llm.registerAdapter([LIVE_ROUTE], liveAdapter);
+				} else {
+					liveRegistration.replace([LIVE_ROUTE]);
+				}
+			} else if (liveRegistration !== null) {
+				liveRegistration();
+				liveRegistration = null;
+			}
+		} catch (error) {
+			liveError = redactSecrets(error instanceof Error ? error.message : String(error));
+		} finally {
+			liveBusy = false;
+		}
+	}
 
 	ctx.effect(() => ctx.webServer.register({
 		kind: "exact",
@@ -122,4 +192,47 @@ export function apply(ctx, rawConfig = {}) {
 			}
 		}
 	}), "dsh-opencode-go: usage route");
+
+	// The delta route is intentionally dormant while OpenCode GO and pi-ai
+	// advertise the same catalog (the usual case). It appears only when the
+	// live listing contains an id the installed catalog does not.
+	if (ctx.llm !== undefined) {
+		ctx.effect(() => {
+			disposed = false;
+			const timer = setInterval(() => { void refreshLive(); }, LIVE_REFRESH_MS);
+			void refreshLive();
+			return () => {
+				disposed = true;
+				clearInterval(timer);
+				if (liveRegistration !== null) {
+					liveRegistration();
+					liveRegistration = null;
+				}
+			};
+		}, "dsh-opencode-go: live model refresh");
+	}
+
+	ctx.effect(() => ctx.webServer.register({
+		kind: "exact",
+		path: LIVE_ROUTE_PATH,
+		handler: async (req, res) => {
+			if (req.method === "POST") await refreshLive();
+			sendJson(res, 200, {
+				ok: liveError === null,
+				route: liveRegistration === null ? null : LIVE_ROUTE,
+				delta: liveModels.map((model) => ({
+					id: model.id,
+					name: model.name,
+					protocol: model.protocol,
+					baseUrl: model.baseUrl,
+					contextWindow: model.contextWindow,
+					maxTokens: model.maxTokens
+				})),
+				liveCount,
+				staticCount: liveStaticCount,
+				fetchedAt: liveFetchedAt === null ? null : new Date(liveFetchedAt).toISOString(),
+				error: liveError
+			});
+		}
+	}), "dsh-opencode-go: live model status route");
 }

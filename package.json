@@ -1,7 +1,7 @@
 {
   "name": "@puf147/dsh-opencode-go",
-  "version": "0.2.0",
-  "description": "Compact OpenCode GO quota strip under the composer with an expandable detail panel: 5-hour, weekly, and monthly windows, timed and manual refresh.",
+  "version": "0.3.0",
+  "description": "OpenCode GO quota panel plus a delta-only live-model route that serves models the installed DSH catalog does not yet know.",
   "icon": "icon.svg",
   "type": "module",
   "main": "index.js",
@@ -21,7 +21,8 @@
     "icon.svg",
     "README.md",
     "LICENSE",
-    "SECURITY.md"
+    "SECURITY.md",
+    "NOTICE"
   ],
   "scripts": {
     "test": "node --test",
@@ -65,5 +66,8 @@
         "@deepseek-ai/dsh-client-ui-conversation"
       ]
     }
+  },
+  "dependencies": {
+    "@earendil-works/pi-ai": "1.9.0"
   }
 }

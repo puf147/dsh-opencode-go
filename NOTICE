@@ -1,0 +1,12 @@
+This product includes adapted MIT-licensed code from:
+
+- dsh-opencode-go-plus
+  Copyright (c) 2026 dsh-opencode-go-plus contributors
+  https://www.npmjs.com/package/dsh-opencode-go-plus
+
+- @deepseek-ai/dsh-llm-pi-ai
+  Copyright (c) 2026 DeepSeek
+  https://github.com/deepseek-ai/deepseek-harness
+
+The adapted portions are the DSH <-> pi-ai conversation/chunk mapping and the
+provider-request header helpers. Both upstream licenses are MIT.

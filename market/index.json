@@ -21,8 +21,8 @@
         "zh": "OpenCode GO 额度"
       },
       "description": {
-        "en": "A compact OpenCode GO quota strip in the composer dock with an expandable detail panel.",
-        "zh": "输入框下方的 OpenCode GO 额度条，悬停或点击展开三行额度、重置时间与刷新时间。"
+        "en": "OpenCode GO quota strip plus a delta-only live-model route for models the installed DSH catalog does not know yet.",
+        "zh": "OpenCode GO 额度条，并把 DSH 内置目录还没有的新模型以 delta 路由实时接入。"
       },
       "icon": "https://raw.githubusercontent.com/puf147/dsh-opencode-go/main/icon.svg",
       "author": "puf147",
@@ -41,7 +41,7 @@
       },
       "versions": [
         {
-          "version": "0.2.0",
+          "version": "0.3.0",
           "publishTimestamp": 1797156000,
           "source": {
             "type": "npm"

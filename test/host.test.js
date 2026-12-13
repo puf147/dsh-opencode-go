@@ -6,13 +6,22 @@ import { apply } from "../index.js";
  * A minimal host context: record the registered route and answer credential
  * lookups from an in-memory map.
  * @param {Record<string, string>} credentials
+ * @param {{ llm?: boolean }} [options]
  */
-function fakeContext(credentials) {
+function fakeContext(credentials, options = {}) {
 	const routes = [];
+	const cleanups = [];
+	const registrations = [];
 	return {
 		routes,
+		registrations,
 		effect(fn) {
-			return fn();
+			const cleanup = fn();
+			if (typeof cleanup === "function") cleanups.push(cleanup);
+			return cleanup;
+		},
+		dispose() {
+			for (const cleanup of cleanups.splice(0).reverse()) cleanup();
 		},
 		get(name) {
 			if (name !== "credentials") return undefined;
@@ -20,6 +29,17 @@ function fakeContext(credentials) {
 				resolve: async (ref) => (credentials[ref] === undefined ? undefined : { value: credentials[ref] })
 			};
 		},
+		llm: options.llm === true
+			? {
+				registerAdapter(providers, adapter) {
+					const registration = { providers: [...providers], adapter, replaces: 0, disposed: false };
+					registrations.push(registration);
+					const handle = () => { registration.disposed = true; };
+					handle.replace = (next) => { registration.providers = [...next]; registration.replaces += 1; };
+					return handle;
+				}
+			}
+			: undefined,
 		webServer: {
 			register(route) {
 				routes.push(route);
@@ -81,8 +101,9 @@ function fakeResponseSink() {
 test("registers the usage route and serves normalized remaining percentages", async () => {
 	const ctx = fakeContext({ OPENCODE_GO_API_KEY: "secret" });
 	apply(ctx, {});
-	assert.equal(ctx.routes.length, 1);
+	assert.equal(ctx.routes.length, 2);
 	assert.equal(ctx.routes[0].path, "/dsh-opencode-go/usage");
+	assert.equal(ctx.routes[1].path, "/dsh-opencode-go/live-models");
 
 	const calls = await withFetchStub(async () => {
 		const res = fakeResponseSink();
@@ -154,6 +175,44 @@ test("host error responses redact the credential", async () => {
 		assert.equal(res.body.includes(apiKey), false);
 		assert.equal(res.body.includes("[redacted]"), true);
 	} finally {
+		globalThis.fetch = original;
+	}
+});
+
+test("registers the live route only for models outside the installed catalog", async () => {
+	const ctx = fakeContext({ OPENCODE_GO_API_KEY: "secret" }, { llm: true });
+	const original = globalThis.fetch;
+	globalThis.fetch = async (url) => {
+		if (String(url).endsWith("/v1/models")) {
+			return new Response(JSON.stringify({
+				data: [{
+					id: "delta-only-test-model",
+					name: "Delta Only",
+					type: "chat",
+					recommended_api: "chat-completions",
+					api: {
+						"chat-completions": {
+							base_url: "https://opencode.ai/inference/go/openai/v1"
+						}
+					},
+					modalities: { input: ["text"] },
+					limit: { context: 200000, output: 64000 }
+				}]
+			}), { status: 200 });
+		}
+		return fakeResponse(url);
+	};
+	try {
+		apply(ctx, {});
+		for (let attempt = 0; attempt < 100 && ctx.registrations.length === 0; attempt += 1) {
+			await new Promise((resolve) => setTimeout(resolve, 10));
+		}
+		assert.equal(ctx.registrations.length, 1);
+		assert.deepEqual(ctx.registrations[0].providers, ["opencode-go-live"]);
+		const models = await ctx.registrations[0].adapter.listModels("opencode-go-live");
+		assert.deepEqual(models.map((model) => model.id), ["delta-only-test-model"]);
+	} finally {
+		ctx.dispose();
 		globalThis.fetch = original;
 	}
 });

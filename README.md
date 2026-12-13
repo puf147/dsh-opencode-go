@@ -41,6 +41,24 @@ Authorization: Bearer <OPENCODE_GO_API_KEY>
 
 浏览器不接触 API key：宿主读取凭据、请求网关、把三个窗口归一化后返回给面板。GET 请求在宿主侧缓存约半个刷新周期，多个标签页不会重复打网关；POST（手动刷新）不读缓存。
 
+## 动态 delta 模型
+
+除了额度，宿主还会读同一个网关的实时模型目录：
+
+```
+GET {baseURL}/v1/models
+Authorization: Bearer <OPENCODE_GO_API_KEY>
+```
+
+它把实时返回的 chat 模型与 DSH 内置 `opencode-go` 目录做差集，**只把内置目录没有的模型**注册到一条独立路由 `opencode-go-live`。
+
+- 已内置的模型完全不经过新路由，原 provider 的代码、配置和请求都不变
+- 新模型使用同一套 pi-ai 协议实现和同一个 `withOpenCodeSessionHeader` 包装器，请求仍然由 pi-ai 编码
+- 插件启动时拉一次，之后每 6 小时刷新一次；`GET/POST /dsh-opencode-go/live-models` 可查看状态或手动触发刷新
+- 当前线上目录与内置目录一致（31 个 chat 模型 / 31 个），所以 delta 为空，模型选择器里不会多出路由；OpenCode 新增模型后，下一次刷新才会出现 `OpenCode GO (live)`
+
+需要明确的限制：delta 模型在旧 provider 里**没有对应请求**，所以“逐字节完全一样”只能保证“同一 pi-ai 模板 + 同一 provider 包装”；上下文重放、tool-update、图片等边缘路径仍可能与 `llm-pi-ai` 有差异。已有模型永远走原 provider，不受影响。
+
 ## 配置
 
 默认值匹配 DSH 自带的 `opencode-go` 路由：
@@ -66,7 +84,7 @@ Authorization: Bearer <OPENCODE_GO_API_KEY>
 
 用户安装：
 
-- Web：**Plugins → Add plugin**，输入 `@puf147/dsh-opencode-go`（或 `@puf147/dsh-opencode-go@0.2.0`）
+- Web：**Plugins → Add plugin**，输入 `@puf147/dsh-opencode-go`（或 `@puf147/dsh-opencode-go@0.3.0`）
 - Agent 工具：`plugin_manager` → `install_bundle`，target 传同样的包名
 
 维护者发布：
@@ -82,5 +100,6 @@ npm publish            # scoped 包用 npm publish --access public
 
 - 只读取百分比，不显示金额；网关没有按币种计价的余额接口。
 - 面板固定显示 `rolling` / `weekly` / `monthly` 三个窗口；网关将来新增的其他窗口会被宿主归一化，但当前面板不绘制。
+- delta 模型没有旧 provider 的历史请求可对照；它的上下文/重放/工具变更边缘路径可能与 `llm-pi-ai` 不同，已有模型不受影响。
 - 需要账户有可用的 OpenCode GO 套餐；没有套餐时接口返回 403，面板会显示原因。
 - 面板位于会话输入框下方，因此在没有会话的页面不出现。

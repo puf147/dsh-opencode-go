@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const SKIP = new Set([".git", "node_modules", "test"]);
+const SKIP = new Set([".git", "node_modules", ".pnpm-store", "test"]);
 
 function sourceFiles(directory) {
 	const files = [];
