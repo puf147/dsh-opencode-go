@@ -1,6 +1,6 @@
 # @puf147/dsh-opencode-go
 
-DSH 的 OpenCode GO 额度面板。它在输入框下方、**上下文占用计（ContextMeter）的右侧**常驻一条 22px 高的文本条，并排显示 **5 小时 / 1 周 / 每月** 三个窗口的百分比；鼠标悬停或点击会向上展开详情，面板里是三行额度、条形、剩余比例、重置时间以及本次刷新时间，并可手动刷新。平时每 60 秒自动刷新一次。它和原有的「活动 / 用量 / 上下文」统计一样是**无边框、无背景、无阴影**的 tertiary 文本条，只使用 DSH 的主题 token。
+DSH 的 OpenCode GO 工具：**额度面板 + delta 模型路由**。输入框下方、**上下文占用计（ContextMeter）的右侧**常驻一条 22px 高的文本条，并排显示 **5 小时 / 1 周 / 每月** 三个窗口的百分比；鼠标悬停或点击会向上展开详情，面板里是三行额度、条形、剩余比例、重置时间以及本次刷新时间，并可手动刷新。平时每 60 秒自动刷新一次。它和原有的「活动 / 用量 / 上下文」统计一样是**无边框、无背景、无阴影**的 tertiary 文本条，只使用 DSH 的主题 token。插件还会把 DSH 内置目录没有的新模型接成独立的 `opencode-go-live` 路由。
 
 ## 显示内容
 
@@ -84,7 +84,7 @@ Authorization: Bearer <OPENCODE_GO_API_KEY>
 
 用户安装：
 
-- Web：**Plugins → Add plugin**，输入 `@puf147/dsh-opencode-go`（或 `@puf147/dsh-opencode-go@0.3.0`）
+- Web：**Plugins → Add plugin**，输入 `@puf147/dsh-opencode-go`（或 `@puf147/dsh-opencode-go@0.3.1`）
 - Agent 工具：`plugin_manager` → `install_bundle`，target 传同样的包名
 
 从源码目录安装或开发时，先在插件目录执行 `pnpm install`：delta 适配器依赖固定版本的 `@earendil-works/pi-ai`；从 npm 安装会自动安装依赖。

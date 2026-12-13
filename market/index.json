@@ -17,8 +17,8 @@
     {
       "name": "@puf147/dsh-opencode-go",
       "title": {
-        "en": "OpenCode GO quota",
-        "zh": "OpenCode GO 额度"
+        "en": "OpenCode GO quota & models",
+        "zh": "OpenCode GO 额度与模型"
       },
       "description": {
         "en": "OpenCode GO quota strip plus a delta-only live-model route for models the installed DSH catalog does not know yet.",
@@ -41,7 +41,7 @@
       },
       "versions": [
         {
-          "version": "0.3.0",
+          "version": "0.3.1",
           "publishTimestamp": 1797156000,
           "source": {
             "type": "npm"

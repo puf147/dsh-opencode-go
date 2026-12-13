@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "OpenCode GO quota",
-    "description": "A compact OpenCode GO quota strip below the composer, to the right of the context meter: it shows the 5-hour, weekly, and monthly windows side by side. Hover or click to open a panel above it with three quota rows, bars, remaining percentages, reset times, and the last refresh time; the panel has a manual refresh button and the strip refreshes every 60 seconds. The API key is read by the host and never reaches the browser. It needs OPENCODE_GO_API_KEY and an active OpenCode GO plan; disabling or removing the plugin removes both the readings and the strip."
+    "title": "OpenCode GO quota & models",
+    "description": "A compact OpenCode GO quota strip below the composer (5-hour / weekly / monthly, with hover-or-click details and refresh time), plus a delta-only opencode-go-live route for models the installed DSH catalog does not know yet. Existing models stay on the original provider, so they are never duplicated. The API key is read by the host and never reaches the browser. It needs OPENCODE_GO_API_KEY and an active OpenCode GO plan."
   },
   "title": "OpenCode GO quota",
   "aria": "OpenCode GO quota",

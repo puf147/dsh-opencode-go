@@ -16,8 +16,8 @@ window.__ModuleLoader__.load({
 
 		const zh = {
 			meta: {
-				title: "OpenCode GO 额度",
-				description: "在输入框下方常驻一条紧凑的 OpenCode GO 额度条，位于上下文占用计的右侧；并排显示 5 小时、1 周、每月三个窗口的百分比。鼠标悬停或点击会向上展开详情：三行额度、各自的条形、剩余比例与重置时间，以及本次刷新时间；面板内可手动刷新，平时每 60 秒自动刷新。API key 只由宿主读取并请求网关，不会进入浏览器。面板需要已配置 OPENCODE_GO_API_KEY，且账户有可用的 OpenCode GO 套餐；关闭或移除插件后额度读取与面板同时消失。"
+				title: "OpenCode GO 额度与模型",
+				description: "在输入框下方常驻 OpenCode GO 额度条（5 小时 / 1 周 / 每月，悬停或点击展开三行详情与刷新时间），并把 DSH 内置目录还没有的 OpenCode GO 新模型以独立的 opencode-go-live 路由接入；已有模型继续走原 provider，不会重复。API key 只由宿主读取并请求网关，不会进入浏览器。需要已配置 OPENCODE_GO_API_KEY 和可用的 OpenCode GO 套餐。"
 			},
 			title: "OpenCode GO 额度",
 			aria: "OpenCode GO 额度",
@@ -50,8 +50,8 @@ window.__ModuleLoader__.load({
 
 		const en = {
 			meta: {
-				title: "OpenCode GO quota",
-				description: "A compact OpenCode GO quota strip below the composer, to the right of the context meter: it shows the 5-hour, weekly, and monthly windows side by side. Hover or click to open a panel above it with three quota rows, bars, remaining percentages, reset times, and the last refresh time; the panel has a manual refresh button and the strip refreshes every 60 seconds. The API key is read by the host and never reaches the browser. It needs OPENCODE_GO_API_KEY and an active OpenCode GO plan; disabling or removing the plugin removes both the readings and the strip."
+				title: "OpenCode GO quota & models",
+				description: "A compact OpenCode GO quota strip below the composer (5-hour / weekly / monthly, with hover-or-click details and refresh time), plus a delta-only opencode-go-live route for models the installed DSH catalog does not know yet. Existing models stay on the original provider, so they are never duplicated. The API key is read by the host and never reaches the browser. It needs OPENCODE_GO_API_KEY and an active OpenCode GO plan."
 			},
 			title: "OpenCode GO quota",
 			aria: "OpenCode GO quota",

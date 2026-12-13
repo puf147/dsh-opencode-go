@@ -1,6 +1,6 @@
 {
   "name": "@puf147/dsh-opencode-go",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "OpenCode GO quota panel plus a delta-only live-model route that serves models the installed DSH catalog does not yet know.",
   "icon": "icon.svg",
   "type": "module",
