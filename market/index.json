@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "title": {
+    "en": "puf147's DSH plugins",
+    "zh": "puf147 的 DSH 插件"
+  },
+  "description": {
+    "en": "Small plugins for DeepSeek Harness.",
+    "zh": "DeepSeek Harness 的小插件。"
+  },
+  "metadata": {
+    "categories": {},
+    "labels": {},
+    "sortKeys": {}
+  },
+  "plugins": [
+    {
+      "name": "@puf147/dsh-opencode-go",
+      "title": {
+        "en": "OpenCode GO quota",
+        "zh": "OpenCode GO 额度"
+      },
+      "description": {
+        "en": "A compact OpenCode GO quota strip in the composer dock with an expandable detail panel.",
+        "zh": "输入框下方的 OpenCode GO 额度条，悬停或点击展开三行额度、重置时间与刷新时间。"
+      },
+      "icon": "https://raw.githubusercontent.com/puf147/dsh-opencode-go/main/icon.svg",
+      "author": "puf147",
+      "homepage": "https://github.com/puf147/dsh-opencode-go",
+      "repository": {
+        "url": "https://github.com/puf147/dsh-opencode-go"
+      },
+      "metadata": {
+        "keywords": [
+          "opencode-go",
+          "quota",
+          "balance"
+        ],
+        "labels": [],
+        "sortKeys": {}
+      },
+      "versions": [
+        {
+          "version": "0.2.0",
+          "publishTimestamp": 1797156000,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1"
+          }
+        }
+      ]
+    }
+  ]
+}

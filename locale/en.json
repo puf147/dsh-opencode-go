@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "title": "OpenCode GO quota",
+    "description": "A compact OpenCode GO quota strip below the composer, to the right of the context meter: it shows the 5-hour, weekly, and monthly windows side by side. Hover or click to open a panel above it with three quota rows, bars, remaining percentages, reset times, and the last refresh time; the panel has a manual refresh button and the strip refreshes every 60 seconds. The API key is read by the host and never reaches the browser. It needs OPENCODE_GO_API_KEY and an active OpenCode GO plan; disabling or removing the plugin removes both the readings and the strip."
+  },
+  "title": "OpenCode GO quota",
+  "aria": "OpenCode GO quota",
+  "panel.title": "OpenCode GO quota",
+  "panel.expand": "Open quota details",
+  "panel.refresh": "Refresh quota",
+  "panel.updated": "Updated {time}",
+  "panel.reset": "Resets {time}",
+  "panel.remaining": "{pct}% left",
+  "window.rolling": "5h",
+  "window.rolling.full": "5-hour rolling window",
+  "window.weekly": "1w",
+  "window.weekly.full": "Weekly window",
+  "window.monthly": "1m",
+  "window.monthly.full": "Monthly pool",
+  "refresh": "Refresh quota",
+  "refresh.retry": "Retry refresh",
+  "loading": "Reading…",
+  "updated": "Updated {time}",
+  "tip": "{label} · {pct}% ({left}% left)",
+  "tip.reset": "{label} · {pct}% · resets {time}",
+  "stale": "Data may be stale: {msg}",
+  "error.title": "Quota read failed: {msg}",
+  "error.missing": "Credential {ref} is not configured. Add the OpenCode GO API key under Settings → Models.",
+  "error.auth": "The gateway rejected the credential (HTTP 401)",
+  "error.plan": "No active OpenCode GO plan on this account (HTTP 403)",
+  "error.shape": "The gateway returned unrecognized quota data",
+  "missing.short": "Not configured"
+}

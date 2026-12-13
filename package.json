@@ -1,0 +1,69 @@
+{
+  "name": "@puf147/dsh-opencode-go",
+  "version": "0.2.0",
+  "description": "Compact OpenCode GO quota strip under the composer with an expandable detail panel: 5-hour, weekly, and monthly windows, timed and manual refresh.",
+  "icon": "icon.svg",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "prepublishOnly": "node --test"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "opencode-go",
+    "quota",
+    "usage",
+    "balance",
+    "panel",
+    "plugin"
+  ],
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": "^0.3.0-rc.1"
+  },
+  "license": "MIT",
+  "author": "puf147",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/puf147/dsh-opencode-go.git"
+  },
+  "homepage": "https://github.com/puf147/dsh-opencode-go#readme",
+  "bugs": {
+    "url": "https://github.com/puf147/dsh-opencode-go/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    }
+  }
+}

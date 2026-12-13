@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "title": "OpenCode GO 额度",
+    "description": "在输入框下方常驻一条紧凑的 OpenCode GO 额度条，位于上下文占用计的右侧；并排显示 5 小时、1 周、每月三个窗口的百分比。鼠标悬停或点击会向上展开详情：三行额度、各自的条形、剩余比例与重置时间，以及本次刷新时间；面板内可手动刷新，平时每 60 秒自动刷新。API key 只由宿主读取并请求网关，不会进入浏览器。面板需要已配置 OPENCODE_GO_API_KEY，且账户有可用的 OpenCode GO 套餐；关闭或移除插件后额度读取与面板同时消失。"
+  },
+  "title": "OpenCode GO 额度",
+  "aria": "OpenCode GO 额度",
+  "panel.title": "OpenCode GO 额度",
+  "panel.expand": "展开额度详情",
+  "panel.refresh": "刷新额度",
+  "panel.updated": "刷新于 {time}",
+  "panel.reset": "{time} 重置",
+  "panel.remaining": "剩余 {pct}%",
+  "window.rolling": "5h",
+  "window.rolling.full": "5 小时滚动窗口",
+  "window.weekly": "1周",
+  "window.weekly.full": "每周窗口",
+  "window.monthly": "每月",
+  "window.monthly.full": "每月额度",
+  "refresh": "刷新额度",
+  "refresh.retry": "重试刷新",
+  "loading": "读取中…",
+  "updated": "更新于 {time}",
+  "tip": "{label} · {pct}%（剩余 {left}%）",
+  "tip.reset": "{label} · {pct}% · {time} 重置",
+  "stale": "数据可能已过期：{msg}",
+  "error.title": "额度读取失败：{msg}",
+  "error.missing": "未配置凭据 {ref}，请先在“设置 → 模型”里填入 OpenCode GO 的 API key",
+  "error.auth": "凭据被网关拒绝（HTTP 401）",
+  "error.plan": "账户没有可用的 OpenCode GO 套餐（HTTP 403）",
+  "error.shape": "网关返回了无法识别的额度数据",
+  "missing.short": "未配置"
+}

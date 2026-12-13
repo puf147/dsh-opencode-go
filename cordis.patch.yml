@@ -1,0 +1,13 @@
+# @puf147/dsh-opencode-go — profile bundle patch.
+#
+# One Host row reads the plan quota through this profile's credential store and
+# serves it to the compact Client panel. The defaults match the built-in
+# opencode-go route (`llm-pi-ai` -> OPENCODE_GO_API_KEY); override them here if
+# a profile points at another gateway or credential name.
+- insert:
+    - id: dsh-opencode-go
+      name: "@puf147/dsh-opencode-go"
+      config:
+        baseURL: https://opencode.ai/zen/go
+        apiKeyEnv: OPENCODE_GO_API_KEY
+        refreshSeconds: 60
