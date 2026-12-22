@@ -135,3 +135,50 @@ test("the live adapter implements the LLM service's image hooks", () => {
 		imageTargetBytes: 2 * 1024 * 1024
 	});
 });
+
+test("the live adapter sends the system prompt and tool declarations", async () => {
+	const models = normalizeLivePayload({ data: [liveModel({ id: "brand-new" })] });
+	const adapter = createLiveAdapter({
+		getModels: () => models,
+		resolveApiKey: async () => "key",
+		resolveAttachments: () => undefined
+	});
+	const original = globalThis.fetch;
+	let captured;
+	globalThis.fetch = async (url, init) => {
+		captured = {
+			url: String(url),
+			headers: new Headers(init?.headers),
+			body: init?.body ? JSON.parse(String(init.body)) : null
+		};
+		throw new Error("captured");
+	};
+	try {
+		for await (const chunk of adapter.stream({
+			provider: LIVE_ROUTE,
+			model: "brand-new",
+			system: "system prompt",
+			messages: [{ role: "user", content: [{ type: "text", text: "hi" }] }],
+			tools: [{
+				name: "echo",
+				description: "Echo text",
+				parameters: { type: "object", properties: { text: { type: "string" } } }
+			}],
+			sessionId: "session-1",
+			reasoningEffort: "high"
+		})) {
+			// The captured fetch throws; the adapter converts that to a finish chunk.
+		}
+	} finally {
+		globalThis.fetch = original;
+	}
+	assert.ok(captured !== undefined);
+	assert.equal(captured.url, "https://opencode.ai/inference/go/openai/v1/chat/completions");
+	assert.equal(captured.headers.get("x-opencode-session"), "session-1");
+	assert.equal(captured.headers.get("x-stainless-timeout"), null);
+	assert.equal(captured.body.model, "brand-new");
+	assert.deepEqual(captured.body.messages[0], { role: "system", content: "system prompt" });
+	assert.equal(captured.body.tools[0].function.name, "echo");
+	assert.equal(captured.body.tools[0].function.parameters.properties.text.type, "string");
+	assert.deepEqual(captured.body.thinking, { type: "enabled" });
+});
