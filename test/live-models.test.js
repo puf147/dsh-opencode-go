@@ -118,3 +118,20 @@ test("the live adapter advertises and resolves only the delta catalog", async ()
 	assert.deepEqual(resolved.inputModalities, ["text", "image"]);
 	assert.equal(resolved.reasoning.defaultEffort, "high");
 });
+
+test("the live adapter implements the LLM service's image hooks", () => {
+	const adapter = createLiveAdapter({
+		getModels: () => [],
+		resolveApiKey: async () => "key"
+	});
+	assert.equal(typeof adapter.imageRequestPricing, "function");
+	assert.equal(typeof adapter.imageRequestTarget, "function");
+	assert.equal(adapter.imageRequestPricing(LIVE_ROUTE, "brand-new"), undefined);
+	const target = adapter.imageRequestTarget(LIVE_ROUTE, "brand-new", { width: 4000, height: 2000, bytes: 9_000_000 });
+	assert.deepEqual(target, {
+		width: 2048,
+		height: 1024,
+		maxImageBytes: 2 * 1024 * 1024,
+		imageTargetBytes: 2 * 1024 * 1024
+	});
+});
