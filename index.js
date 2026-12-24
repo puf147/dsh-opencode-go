@@ -27,6 +27,8 @@ export const inject = ["webServer", "llm"];
 const ROUTE = "/dsh-opencode-go/usage";
 const LIVE_ROUTE_PATH = "/dsh-opencode-go/live-models";
 const LIVE_REFRESH_MS = 6 * 60 * 60 * 1000;
+const LIVE_RETRY_MIN_MS = 5000;
+const LIVE_RETRY_MAX_MS = 5 * 60 * 1000;
 
 /**
  * @param {import("http").ServerResponse} res
@@ -85,6 +87,27 @@ export function apply(ctx, rawConfig = {}) {
 	let liveStaticCount = 0;
 	let liveBusy = false;
 	let disposed = false;
+	/** @type {ReturnType<typeof setTimeout>|null} */
+	let liveRetryTimer = null;
+	let liveRetryDelay = LIVE_RETRY_MIN_MS;
+
+	function clearLiveRetry() {
+		if (liveRetryTimer !== null) {
+			clearTimeout(liveRetryTimer);
+			liveRetryTimer = null;
+		}
+		liveRetryDelay = LIVE_RETRY_MIN_MS;
+	}
+
+	function scheduleLiveRetry() {
+		if (disposed || liveRetryTimer !== null) return;
+		const delay = liveRetryDelay;
+		liveRetryDelay = Math.min(liveRetryDelay * 2, LIVE_RETRY_MAX_MS);
+		liveRetryTimer = setTimeout(() => {
+			liveRetryTimer = null;
+			void refreshLive();
+		}, delay);
+	}
 
 	const liveAdapter = createLiveAdapter({
 		getModels: () => liveModels,
@@ -110,6 +133,7 @@ export function apply(ctx, rawConfig = {}) {
 					liveRegistration();
 					liveRegistration = null;
 				}
+				scheduleLiveRetry();
 				return;
 			}
 			const live = await fetchLiveModels({
@@ -134,8 +158,10 @@ export function apply(ctx, rawConfig = {}) {
 				liveRegistration();
 				liveRegistration = null;
 			}
+			clearLiveRetry();
 		} catch (error) {
 			liveError = redactSecrets(error instanceof Error ? error.message : String(error));
+			scheduleLiveRetry();
 		} finally {
 			liveBusy = false;
 		}
@@ -203,13 +229,24 @@ export function apply(ctx, rawConfig = {}) {
 			void refreshLive();
 			return () => {
 				disposed = true;
-				clearInterval(timer);
-				if (liveRegistration !== null) {
+			clearInterval(timer);
+			if (liveRetryTimer !== null) {
+				clearTimeout(liveRetryTimer);
+				liveRetryTimer = null;
+			}
+			if (liveRegistration !== null) {
 					liveRegistration();
 					liveRegistration = null;
 				}
 			};
 		}, "dsh-opencode-go: live model refresh");
+		// The credentials service can mount after this plugin; refresh as soon as
+		// it is available instead of waiting for the six-hour heartbeat.
+		if (typeof ctx.inject === "function") {
+			ctx.inject(["credentials"], () => {
+				void refreshLive();
+			});
+		}
 	}
 
 	ctx.effect(() => ctx.webServer.register({

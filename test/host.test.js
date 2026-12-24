@@ -12,9 +12,17 @@ function fakeContext(credentials, options = {}) {
 	const routes = [];
 	const cleanups = [];
 	const registrations = [];
+	const injectCallbacks = [];
 	return {
 		routes,
 		registrations,
+		inject(_deps, callback) {
+			injectCallbacks.push(callback);
+			return () => {};
+		},
+		triggerInject() {
+			for (const callback of injectCallbacks.splice(0)) callback();
+		},
 		effect(fn) {
 			const cleanup = fn();
 			if (typeof cleanup === "function") cleanups.push(cleanup);
@@ -211,6 +219,43 @@ test("registers the live route only for models outside the installed catalog", a
 		assert.deepEqual(ctx.registrations[0].providers, ["opencode-go-live"]);
 		const models = await ctx.registrations[0].adapter.listModels("opencode-go-live");
 		assert.deepEqual(models.map((model) => model.id), ["delta-only-test-model"]);
+	} finally {
+		ctx.dispose();
+		globalThis.fetch = original;
+	}
+});
+
+test("waits for the credentials service and registers when it becomes available", async () => {
+	const credentials = {};
+	const ctx = fakeContext(credentials, { llm: true });
+	const original = globalThis.fetch;
+	globalThis.fetch = async (url) => {
+		if (String(url).endsWith("/v1/models")) {
+			return new Response(JSON.stringify({
+				data: [{
+					id: "delayed-credential-model",
+					name: "Delayed",
+					type: "chat",
+					recommended_api: "chat-completions",
+					api: { "chat-completions": { base_url: "https://opencode.ai/inference/go/openai/v1" } },
+					modalities: { input: ["text"] },
+					limit: { context: 200000, output: 64000 }
+				}]
+			}), { status: 200 });
+		}
+		return fakeResponse(url);
+	};
+	try {
+		apply(ctx, {});
+		await new Promise((resolve) => setTimeout(resolve, 30));
+		assert.equal(ctx.registrations.length, 0);
+		credentials.OPENCODE_GO_API_KEY = "secret";
+		ctx.triggerInject();
+		for (let attempt = 0; attempt < 100 && ctx.registrations.length === 0; attempt += 1) {
+			await new Promise((resolve) => setTimeout(resolve, 10));
+		}
+		assert.equal(ctx.registrations.length, 1);
+		assert.deepEqual(ctx.registrations[0].providers, ["opencode-go-live"]);
 	} finally {
 		ctx.dispose();
 		globalThis.fetch = original;
