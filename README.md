@@ -84,10 +84,10 @@ Authorization: Bearer <OPENCODE_GO_API_KEY>
 
 用户安装：
 
-- Web：**Plugins → Add plugin**，输入 `@puf147/dsh-opencode-go`（或 `@puf147/dsh-opencode-go@0.3.4`）
+- Web：**Plugins → Add plugin**，输入 `@puf147/dsh-opencode-go`（或 `@puf147/dsh-opencode-go@0.4.0`）
 - Agent 工具：`plugin_manager` → `install_bundle`，target 传同样的包名
 
-从源码目录安装或开发时，先在插件目录执行 `pnpm install`：delta 适配器依赖固定版本的 `@earendil-works/pi-ai`；从 npm 安装会自动安装依赖。
+当前版本面向 DSH `^0.4.0-rc.2`，delta 适配器依赖与 DSH 0.4 对齐的 `@earendil-works/pi-ai@1.11.0`。从源码目录安装或开发时先在插件目录执行 `pnpm install`；从 npm 安装会自动安装依赖。
 
 维护者发布：
 

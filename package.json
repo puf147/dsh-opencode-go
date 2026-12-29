@@ -1,6 +1,6 @@
 {
   "name": "@puf147/dsh-opencode-go",
-  "version": "0.3.4",
+  "version": "0.4.0",
   "description": "OpenCode GO quota panel plus a delta-only live-model route that serves models the installed DSH catalog does not yet know.",
   "icon": "icon.svg",
   "type": "module",
@@ -40,7 +40,7 @@
   ],
   "engines": {
     "node": ">=22.19.0",
-    "dsh": "^0.3.0-rc.1"
+    "dsh": "^0.4.0-rc.2"
   },
   "license": "MIT",
   "author": "puf147",
@@ -68,6 +68,6 @@
     }
   },
   "dependencies": {
-    "@earendil-works/pi-ai": "1.9.0"
+    "@earendil-works/pi-ai": "1.11.0"
   }
 }
